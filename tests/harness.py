@@ -113,7 +113,7 @@ class AppTest(unittest.TestCase):
         return server
 
     def sql(self, statement: str, *params: Any) -> list[tuple]:
-        conn = sqlite3.connect(self.database, timeout=30)
+        conn = sqlite3.connect(self.database, timeout=5)
         try:
             with conn:
                 return conn.execute(statement, params).fetchall()

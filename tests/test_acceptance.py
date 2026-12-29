@@ -137,7 +137,12 @@ class A4LearnerOutcomes(AppTest):
                      WHEN NEW.enrollment_id = {ben}
                      BEGIN SELECT RAISE(ABORT, 'refused by test'); END""")
         certificates, events, _ = self.counts()
-        body = {"course_id": self.course("East", "Safety 101")}
+        course = next(c for c in self.server.call("GET", "/api/courses", ALICE).json
+                      if c["title"] == "Safety 101")
+        self.assertEqual(
+            {k: course[k] for k in ("enrolled", "completed", "certified", "revoked", "eligible")},
+            {"enrolled": 8, "completed": 6, "certified": 2, "revoked": 1, "eligible": 3})
+        body = {"course_id": course["id"]}
         result = self.server.call("POST", "/api/bulk-issues", ALICE, body=body, key="a4").json
 
         self.assertEqual(
@@ -247,6 +252,21 @@ class A6ExportGrowth(AppTest):
         self.assertEqual(len(second), len(first) + 3)
         print(f"\n  {len(expected):,} rows: export {first_seconds:.1f}s and {second_seconds:.1f}s,"
               f" list during export {list_seconds:.2f}s")
+
+    def test_abandoned_exports_release_their_database_snapshot(self):
+        for _ in range(5):
+            request = self.server.request(
+                "GET", "/api/certificates/export.csv", ALICE, search="EAST-")
+            with urllib.request.urlopen(request, timeout=30) as export:
+                export.read(100)
+        self.sql("UPDATE learners SET name = name WHERE id = 1")
+        # A reader left open on an old snapshot keeps the WAL from being emptied.
+        deadline = time.monotonic() + 5
+        while busy := self.scalar("PRAGMA wal_checkpoint(TRUNCATE)"):
+            if time.monotonic() > deadline:
+                break
+            time.sleep(0.2)
+        self.assertEqual(busy, 0, "an abandoned export still holds its connection")
 
     def test_search_and_tied_sort_match_and_repeat_exactly(self):
         params = {"search": "lee", "sort": "learner_name", "order": "desc"}

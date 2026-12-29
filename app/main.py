@@ -138,6 +138,9 @@ async def export(actor: CurrentActor, query: ListQuery) -> StreamingResponse:
                 yield batch
                 batch = await run_in_threadpool(next, batches, None)
         finally:
+            # After a disconnect the generator is still suspended. Its cursor would
+            # keep the database file open until garbage collection.
+            batches.close()
             conn.close()
 
     filename = f"certificates-{actor.tenant_name.lower()}.csv"

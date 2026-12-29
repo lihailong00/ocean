@@ -152,13 +152,16 @@ def export_csv(
     buffer = io.StringIO()
     writer = csv.writer(buffer)
     writer.writerow(["learner_name", "course_title", "serial_number", "issue_date"])
-    while rows := cursor.fetchmany(EXPORT_BATCH):
-        writer.writerows((csv_text(r[0]), csv_text(r[1]), r[2], r[3]) for r in rows)
-        yield buffer.getvalue().encode("utf-8")
-        buffer.seek(0)
-        buffer.truncate()
-    if buffer.tell():  # no matching rows: the header still has to go out
-        yield buffer.getvalue().encode("utf-8")
+    try:
+        while rows := cursor.fetchmany(EXPORT_BATCH):
+            writer.writerows((csv_text(r[0]), csv_text(r[1]), r[2], r[3]) for r in rows)
+            yield buffer.getvalue().encode("utf-8")
+            buffer.seek(0)
+            buffer.truncate()
+        if buffer.tell():  # no matching rows: the header still has to go out
+            yield buffer.getvalue().encode("utf-8")
+    finally:
+        cursor.close()
 
 
 # --- Detail and revocation ---------------------------------------------------
@@ -215,7 +218,8 @@ def list_courses(conn: sqlite3.Connection, actor: Actor) -> list[dict[str, Any]]
         """SELECT k.id, k.title,
                   count(e.id) AS enrolled,
                   count(CASE WHEN e.status = 'completed' THEN 1 END) AS completed,
-                  count(c.id) AS certified,
+                  count(CASE WHEN c.status = 'active' THEN 1 END) AS certified,
+                  count(CASE WHEN c.status = 'revoked' THEN 1 END) AS revoked,
                   count(CASE WHEN e.status = 'completed' AND c.id IS NULL THEN 1 END) AS eligible
            FROM courses k
            LEFT JOIN enrollments e ON e.course_id = k.id
