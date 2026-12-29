@@ -75,7 +75,10 @@ def main() -> None:
     elif args.command == "generate":
         prepare(large=True)
     elif args.command == "reset":
-        remove_database(LARGE_DB if args.large else DEMO_DB)
+        try:
+            remove_database(LARGE_DB if args.large else DEMO_DB)
+        except PermissionError:  # Windows refuses to delete a file that is in use
+            sys.exit("The database is in use. Stop the running app first, then reset.")
         prepare(args.large)
     elif args.command == "verify":
         sys.exit(verify())
