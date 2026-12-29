@@ -27,9 +27,10 @@ committed the candidate's text unchanged. It did not draft, edit or comment on t
 desktop app showed Claude the changed file automatically, so the text also appears in the session
 export.
 
-## To be confirmed by the candidate
+## Confirmed by the candidate
 
-The AI cannot know these. They are unconfirmed until ticked.
+The candidate confirmed both statements on 2026-12-29, in the exported session. Claude ticked the
+boxes on their instruction.
 
-- [ ] No other AI tool was used, including inline autocomplete, or it is listed above.
-- [ ] Section 6 (`written-answers.md`) was completed without AI.
+- [x] No other AI tool was used, including inline autocomplete.
+- [x] Section 6 (`written-answers.md`) was completed without AI.
