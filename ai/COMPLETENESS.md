@@ -18,6 +18,15 @@ and model identifiers, so there is no separate activity log.
   names of SSH files, and embedded binary files (the brief as PDF, and screenshots). The rules
   are in `scripts/export_ai_sessions.py`. Nothing else is removed.
 
+## Note on commit 9bff3c1
+
+This commit contains both the candidate's `written-answers.md` and a refreshed session export, and
+its message has a `Co-Authored-By: Claude` line. That line refers to the session export only.
+Claude created `written-answers.md` with a title and three empty question headings, and later
+committed the candidate's text unchanged. It did not draft, edit or comment on the answers. The
+desktop app showed Claude the changed file automatically, so the text also appears in the session
+export.
+
 ## To be confirmed by the candidate
 
 The AI cannot know these. They are unconfirmed until ticked.
